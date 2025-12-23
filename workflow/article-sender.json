@@ -1,0 +1,369 @@
+{
+  "name": "Envio de Artigos",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "triggerAtHour": 21
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        -112
+      ],
+      "id": "41f25eaf-d56c-4d89-b4a6-c3c3fde06571",
+      "name": "Seg à Sex às 9AM"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA",
+          "mode": "list",
+          "cachedResultName": "Artigos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Não Enviado"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -112
+      ],
+      "id": "6c019e92-667d-4180-9a90-35a21c8fb019",
+      "name": "Obtém Artigos não enviados",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bhQDiekkylevvMGN",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -112
+      ],
+      "id": "6966fd6a-6443-4c75-afe2-aed305f48444",
+      "name": "Limita em 1 artigo"
+    },
+    {
+      "parameters": {
+        "chatId": "@meusfilmesfavoritos",
+        "text": "=**{{ $json.Titulo }}**\n\n_{{ $json['Descrição'] }}_\n\n{{ $json.URL }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -112
+      ],
+      "id": "47a2ccd7-1532-4c89-845e-66a5383983f2",
+      "name": "Envia o artigo no Telegram",
+      "webhookId": "9afdf583-157d-4d9c-ac35-40a38dd3d682",
+      "credentials": {
+        "telegramApi": {
+          "id": "cHlYgSD5Vkun18u0",
+          "name": "Telegram Notrebell"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "545d0664-c55d-4b23-b64f-7e195e96b22b",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        -112
+      ],
+      "id": "93c12d25-0518-4721-8122-7a45a107d5d5",
+      "name": "Foi enviado com sucesso?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA",
+          "mode": "list",
+          "cachedResultName": "Artigos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Lk7hR9A3Z7fhlHJiaT0qI0ChkJrM_eYeHRVuRWc5uIA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Limita em 1 artigo').item.json.row_number }}",
+            "Status": "Enviado"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Titulo",
+              "displayName": "Titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Descrição",
+              "displayName": "Descrição",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        -112
+      ],
+      "id": "97382e14-92e1-4914-a1a5-e7583b315735",
+      "name": "Atualiza para Status Enviado",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bhQDiekkylevvMGN",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://teste.uzapi.com.br:3333/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apitoken",
+              "value": "ZapTic"
+            },
+            {
+              "name": "sessionkey",
+              "value": "jezebel"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "jezebel"
+            },
+            {
+              "name": "number",
+              "value": "11957333990"
+            },
+            {
+              "name": "text",
+              "value": "=O artigo {{ $('Limita em 1 artigo').item.json.Titulo }} foi enviado com sucesso no Telegram!"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        704,
+        -112
+      ],
+      "id": "2e5daa59-516f-4445-8b3e-e3e38611b0e9",
+      "name": "Notifica envio com sucesso no Telegram"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Seg à Sex às 9AM": {
+      "main": [
+        [
+          {
+            "node": "Obtém Artigos não enviados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtém Artigos não enviados": {
+      "main": [
+        [
+          {
+            "node": "Limita em 1 artigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limita em 1 artigo": {
+      "main": [
+        [
+          {
+            "node": "Envia o artigo no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia o artigo no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Foi enviado com sucesso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Foi enviado com sucesso?": {
+      "main": [
+        [
+          {
+            "node": "Notifica envio com sucesso no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifica envio com sucesso no Telegram": {
+      "main": [
+        [
+          {
+            "node": "Atualiza para Status Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9a253f09-4fce-4051-9ccf-1d79a29e95ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b9fd2783d21aaa660a72ce2763597022711f5f248eb811f46bffca76dc88008"
+  },
+  "id": "xpWgFF568N7ZKIZo",
+  "tags": []
+}
